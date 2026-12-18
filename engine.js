@@ -298,6 +298,9 @@ function answer0(question,ctx){
   if(/\b(another|more|different) (example|one|problem)\b/.test(n)&&lastQ){
     const r=answer0("example of "+lastQ,ctx);r._follow=1;return r;
   }
+  /* 0a. Maths Solver 2 (secondary to first-year university): topics it owns are answered first, from any subject */
+  if(window.BAINT_MATH2){let m2=null;try{m2=window.BAINT_MATH2.solve(q)}catch(e){m2=null}
+    if(m2){const o={lead:m2.lead||"Let’s solve it step by step.",text:m2.text,suggestions:["Explain it differently","Give me another example"],topic:"math2"};if(m2.subject!==null&&m2.subject!==subject)o.subject=m2.subject||"math";return o}}
   /* 0. numeric helpers (percent, unit conversion) work from any subject */
   if(window.BAINT_NUMERIC){const nm=window.BAINT_NUMERIC.solve(q);
     if(nm){const o={lead:"Let’s work it out step by step.",text:nm.text,suggestions:["Explain it differently","Explain Percentages","Solve 4x + 8 = 24"],topic:nm.topic};if(nm.subject!==subject)o.subject=nm.subject;return o}}
@@ -308,6 +311,8 @@ function answer0(question,ctx){
       if(s&&s.text){const o={lead:"Let’s solve it step by step.",text:s.text,suggestions:["Explain it differently","Explain Algebra"],topic:s.topic||"math"};if(subject!=="math")o.subject="math";return o}
     }catch(e){console.warn("BAINT solver error",e)}
   }
+  if(window.BAINT_MATH2){let m2=null;try{m2=window.BAINT_MATH2.solve(q,{all:true})}catch(e){m2=null}
+    if(m2){const o={lead:m2.lead||"Let’s solve it step by step.",text:m2.text,suggestions:["Explain it differently","Give me another example"],topic:"math2"};if(m2.subject!==null&&m2.subject!==subject)o.subject=m2.subject||"math";return o}}
   if(looksMath){const b=basicMath(q);if(b){const o={lead:"Let’s solve it step by step.",text:b.text,suggestions:["Explain it differently","Solve 4x + 8 = 24","Explain Algebra"],topic:b.topic};if(subject!=="math")o.subject="math";return o}}
   /* 2. subject + topic detection across the whole library */
   const found=detect(q,subject);
